@@ -20,11 +20,7 @@
   </a>
 </p>
 
----
-### 🌐 Open in Browser
-```
-http://127.0.0.1:5000
-```
+
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white"/>
@@ -35,6 +31,12 @@ http://127.0.0.1:5000
 </p>
 
 ---
+
+
+### 🌐 Open in Browser
+```
+http://127.0.0.1:5000
+```
 
 ## 📸 Interface Preview
 
