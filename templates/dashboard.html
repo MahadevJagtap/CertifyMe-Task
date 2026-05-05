@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}CertifyMe - Dashboard{% endblock %}
+
+{% block body %}
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="brand-logo">
+            <i class="fas fa-certificate"></i>
+            <span>CertifyMe</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" id="navDashboard">
+            <i class="fas fa-th-large"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" id="navOpportunities" onclick="showSection('opportunities')">
+            <i class="fas fa-briefcase"></i>
+            <span>Opportunities</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="admin-profile">
+            <div class="admin-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="admin-info">
+                <span class="admin-name">{{ admin.full_name }}</span>
+                <span class="admin-email">{{ admin.email }}</span>
+            </div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="nav-item logout-btn" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content" id="mainContent">
+    <!-- Top Bar -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="page-title">
+                <h1 id="pageTitle">Dashboard</h1>
+                <p id="pageSubtitle">Welcome back, {{ admin.full_name.split(' ')[0] }}!</p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <button class="btn btn-primary" id="addOpportunityBtn" onclick="openAddModal()">
+                <i class="fas fa-plus"></i>
+                <span>New Opportunity</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Stats Cards -->
+    <section class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                <i class="fas fa-briefcase"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number" id="totalOpportunities">{{ opportunities|length }}</span>
+                <span class="stat-label">Total Opportunities</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number" id="totalCategories">
+                    {{ opportunities|map(attribute='category')|unique|list|length }}
+                </span>
+                <span class="stat-label">Categories</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-number" id="activeOpportunities">{{ opportunities|length }}</span>
+                <span class="stat-label">Active</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Opportunities Grid -->
+    <section class="content-section">
+        <div class="section-header">
+            <h2>Your Opportunities</h2>
+            <div class="section-actions">
+                <div class="search-box" id="searchBox">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search opportunities..." oninput="filterOpportunities()">
+                </div>
+            </div>
+        </div>
+
+        <div class="opportunities-grid" id="opportunitiesGrid">
+            {% if opportunities|length == 0 %}
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <h3>No Opportunities Yet</h3>
+                <p>Click the "New Opportunity" button to create your first opportunity.</p>
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    <i class="fas fa-plus"></i>
+                    <span>Create First Opportunity</span>
+                </button>
+            </div>
+            {% else %}
+                {% for opp in opportunities %}
+                <div class="opportunity-card" data-id="{{ opp.id }}" data-name="{{ opp.name|lower }}" data-category="{{ opp.category|lower }}">
+                    <div class="card-header">
+                        <span class="card-category">{{ opp.category }}</span>
+                        <div class="card-actions">
+                            <button class="card-action-btn" title="View Details" onclick="viewOpportunity({{ opp.id }})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="card-action-btn" title="Edit" onclick="openEditModal({{ opp.id }})">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            <button class="card-action-btn delete-btn" title="Delete" onclick="confirmDelete({{ opp.id }}, '{{ opp.name|replace("'", "\\'") }}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">{{ opp.name }}</h3>
+                        <p class="card-description">{{ opp.description[:120] }}{% if opp.description|length > 120 %}...{% endif %}</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-meta">
+                            <span><i class="fas fa-clock"></i> {{ opp.duration }}</span>
+                            <span><i class="fas fa-calendar"></i> {{ opp.start_date }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </section>
+</main>
+
+<!-- Add/Edit Opportunity Modal -->
+<div class="modal-overlay" id="opportunityModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalTitle">Add New Opportunity</h2>
+            <button class="modal-close" onclick="closeModal('opportunityModal')">&times;</button>
+        </div>
+        <form id="opportunityForm" onsubmit="submitOpportunity(event)">
+            <input type="hidden" id="editOpportunityId" value="">
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="oppName">Opportunity Name <span class="required">*</span></label>
+                        <input type="text" id="oppName" name="name" placeholder="e.g., Summer Internship 2026" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="oppCategory">Category <span class="required">*</span></label>
+                        <select id="oppCategory" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Internship">Internship</option>
+                            <option value="Volunteering">Volunteering</option>
+                            <option value="Workshop">Workshop</option>
+                            <option value="Certification">Certification</option>
+                            <option value="Training">Training</option>
+                            <option value="Fellowship">Fellowship</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="oppDuration">Duration <span class="required">*</span></label>
+                        <input type="text" id="oppDuration" name="duration" placeholder="e.g., 3 Months" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="oppStartDate">Start Date <span class="required">*</span></label>
+                        <input type="date" id="oppStartDate" name="start_date" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="oppDescription">Description <span class="required">*</span></label>
+                    <textarea id="oppDescription" name="description" rows="4" placeholder="Describe the opportunity in detail..." required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="oppSkills">Skills to Gain</label>
+                        <input type="text" id="oppSkills" name="skills" placeholder="e.g., Python, Leadership, Communication">
+                    </div>
+                    <div class="form-group">
+                        <label for="oppMaxApplicants">Max Applicants</label>
+                        <input type="number" id="oppMaxApplicants" name="max_applicants" placeholder="Optional" min="1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="oppFuture">Future Opportunities</label>
+                    <textarea id="oppFuture" name="future_opportunities" rows="2" placeholder="What future opportunities can participants expect?"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('opportunityModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="submitOpportunityBtn">
+                    <span>Save Opportunity</span>
+                    <i class="fas fa-check"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Details Modal -->
+<div class="modal-overlay" id="detailsModal">
+    <div class="modal modal-lg">
+        <div class="modal-header">
+            <h2 id="detailsTitle">Opportunity Details</h2>
+            <button class="modal-close" onclick="closeModal('detailsModal')">&times;</button>
+        </div>
+        <div class="modal-body" id="detailsBody">
+            <!-- Populated dynamically -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('detailsModal')">Close</button>
+            <button class="btn btn-primary" id="editFromDetailsBtn" onclick="">
+                <i class="fas fa-pen"></i>
+                <span>Edit</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal modal-sm">
+        <div class="modal-header modal-header-danger">
+            <h2><i class="fas fa-exclamation-triangle"></i> Confirm Deletion</h2>
+            <button class="modal-close" onclick="closeModal('deleteModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete <strong id="deleteOppName"></strong>?</p>
+            <p class="text-muted">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+            <button class="btn btn-danger" id="confirmDeleteBtn" onclick="deleteOpportunity()">
+                <i class="fas fa-trash"></i>
+                <span>Delete</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

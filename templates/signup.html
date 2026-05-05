@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}CertifyMe - Sign Up{% endblock %}
+
+{% block body %}
+<div class="auth-wrapper">
+    <div class="auth-visual">
+        <div class="auth-visual-content">
+            <div class="brand-logo">
+                <i class="fas fa-certificate"></i>
+                <span>CertifyMe</span>
+            </div>
+            <h1>Get Started</h1>
+            <p>Create your admin account and start managing certification opportunities for your organization.</p>
+            <div class="auth-visual-shapes">
+                <div class="shape shape-1"></div>
+                <div class="shape shape-2"></div>
+                <div class="shape shape-3"></div>
+            </div>
+        </div>
+    </div>
+    <div class="auth-form-section">
+        <div class="auth-form-container">
+            <div class="auth-header">
+                <h2>Create Account</h2>
+                <p>Fill in the details below to register</p>
+            </div>
+            <form id="signupForm" method="POST" action="{{ url_for('signup') }}">
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="full_name" name="full_name" placeholder="John Doe" value="{{ full_name|default('') }}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="you@example.com" value="{{ email|default('') }}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" name="password" placeholder="Min. 8 characters" minlength="8" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-shield-halved"></i>
+                        <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat your password" minlength="8" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('confirm_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="signupBtn">
+                    <span>Create Account</span>
+                    <i class="fas fa-user-plus"></i>
+                </button>
+            </form>
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = input.parentElement.querySelector('.toggle-password i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+</script>
+{% endblock %}
