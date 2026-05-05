@@ -5,24 +5,26 @@
 <h1 align="center">CertifyMe — Admin Portal</h1>
 
 
----
-### 🌐 Open in Browser
-```
-http://127.0.0.1:5000
-```
+
 <p align="center">
   <b>A modern, full-stack certification opportunity management platform for administrators.</b>
 </p>
 
 <p align="center">
-  <a href="https://certifyme-task.onrender.com" target="_blank">
-    <img src="https://img.shields.io/badge/🚀_Live_Demo-Click_Here-667eea?style=for-the-badge&logoColor=white" alt="Live Demo"/>
-  </a>
+  <!-- <a href="https://certifyme-task.onrender.com" target="_blank"> -->
+    <!-- <img src="https://img.shields.io/badge/🚀_Live_Demo-Click_Here-667eea?style=for-the-badge&logoColor=white" alt="Live Demo"/> -->
+  <!-- </a> -->
   &nbsp;
   <a href="https://github.com/MahadevJagtap/CertifyMe-Task">
     <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub"/>
   </a>
 </p>
+
+---
+### 🌐 Open in Browser
+```
+http://127.0.0.1:5000
+```
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white"/>
